@@ -1,0 +1,75 @@
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDM Pi Market</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+body{font-family:Arial;background:#f5f5f5;padding:15px}
+h1{text-align:center;color:#6a1b9a}
+.card{background:#fff;padding:15px;margin:10px 0;border-radius:12px}
+button{padding:10px 15px;border:none;border-radius:8px;font-weight:bold}
+.add{background:#6a1b9a;color:#fff}
+#checkout{background:#00c853;color:#fff;width:100%;padding:15px;font-size:18px;margin-top:15px}
+#piStatus{text-align:center;font-weight:bold;padding:10px;border-radius:8px;background:#fff3cd}
+</style>
+</head>
+<body>
+<h1>🛒 SDM Pi Market</h1>
+<p style="text-align:center">Buy with Pi - Maiduguri, Borno State</p>
+<div id="piStatus">Checking Pi Browser...</div>
+<div id="status" style="text-align:center;margin-top:10px">Cart: 0 Pi</div>
+<div class="card"><b>Palm Oil - 2 Pi</b><br><button class="add" onclick="add(2,'Palm Oil')">+ Add</button></div>
+<div class="card"><b>Maggi - 1 Pi</b><br><button class="add" onclick="add(1,'Maggi')">+ Add</button></div>
+<div class="card"><b>Salt - 1 Pi</b><br><button class="add" onclick="add(1,'Salt')">+ Add</button></div>
+<button id="checkout" onclick="checkout()">Checkout - Pay with Pi</button>
+<p id="status2" style="text-align:center"></p>
+<script>
+let total=0; let items=[];
+let piReady = false;
+
+function add(p,n){ total+=p; items.push(n); document.getElementById('status').innerText='Cart: '+total+' Pi - '+items.join(', '); }
+
+// 1. Init Pi as soon as page loads - NOT inside checkout
+window.onload = function(){
+  if (typeof Pi === 'undefined') {
+    document.getElementById('piStatus').innerText = '❌ NOT in Pi Browser. Please open this link in Pi Browser.';
+    document.getElementById('piStatus').style.background = '#ffcccc';
+    return;
+  }
+  try {
+    // sandbox:false = REAL Pi payment, not test
+    Pi.init({version:"2.0", sandbox:false});
+    piReady = true;
+    document.getElementById('piStatus').innerText = '✅ Pi Browser Detected - Ready to Pay';
+    document.getElementById('piStatus').style.background = '#ccffcc';
+  } catch(e){
+    document.getElementById('piStatus').innerText = 'Pi loading... Please refresh';
+  }
+};
+
+async function checkout(){
+  if(total===0){ alert('Add something first!'); return; }
+  if(!piReady || typeof Pi === 'undefined'){
+    alert('Please open this shop in Pi Browser, login to Profile, then refresh and try again.');
+    return;
+  }
+  document.getElementById('status2').innerText='Connecting to Pi... Please wait...';
+  try{
+    const auth = await Pi.authenticate(['payments','username'], function(payment){
+      console.log('Incomplete payment found', payment);
+    });
+    document.getElementById('status2').innerText='Logged in as '+auth.user.username+' - Opening Wallet...';
+    await Pi.createPayment({amount: total, memo: 'SDM Maiduguri - '+items.join(', '), metadata:{items:items}}, {
+      onReadyForServerApproval:(id)=>{ document.getElementById('status2').innerText='Payment Approved! ID: '+id+' - Waiting for confirmation...'; },
+      onReadyForServerCompletion:(id,tx)=>{ document.getElementById('status2').innerText='Payment Successful! Thank you!'; alert('Payment Successful!'); },
+      onCancel:(id)=>{ document.getElementById('status2').innerText='Payment Cancelled'; },
+      onError:(e)=>{ document.getElementById('status2').innerText='Error: '+e.message; alert('Error: '+e.message); }
+    });
+  }catch(e){ 
+    document.getElementById('status2').innerText='Error: '+e.message; 
+    alert('Error: '+e.message + ' - Make sure you are logged in to Pi Browser Profile and refresh.'); 
+  }
+}
+</script>
+</body>
+</html>
