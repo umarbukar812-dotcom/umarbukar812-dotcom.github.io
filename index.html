@@ -1,160 +1,101 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SDM Pi Market - Pi Hackathon</title>
+<title>SDM Pi Market</title>
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
-*{box-sizing:border-box}
-body{font-family:Arial,sans-serif;margin:0;background:#f4f0fa;color:#222}
-header{background:linear-gradient(135deg,#7b1fa2,#4a148c);color:#fff;text-align:center;padding:25px 15px;border-radius:0 0 25px 25px}
-.logo{width:85px;height:85px;background:#fff;color:#6a1b9a;font-size:52px;font-weight:bold;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;border:4px solid #ffb300}
-.hackathon{background:#ffb300;color:#000;display:inline-block;padding:7px 16px;border-radius:20px;font-weight:bold;font-size:13px;margin:12px 0 5px}
-header h1{margin:5px 0;font-size:32px}
-header p{margin:4px 0;opacity:.95}
-.location{background:rgba(255,255,255,.18);display:inline-block;padding:7px 14px;border-radius:20px;margin-top:10px;font-weight:bold}
-.info{background:#fff;margin:14px;padding:16px;border-radius:15px;box-shadow:0 3px 10px rgba(0,0,0,.08);line-height:1.7;font-size:14px}
-.info h3{margin:0 0 8px;color:#6a1b9a}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:0 14px 14px}
-.card{background:#fff;border-radius:16px;padding:16px 12px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.08)}
-.emoji{font-size:48px;background:#f3e5f5;width:78px;height:78px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center}
-.card h3{margin:10px 0 4px}
-.card p{margin:0;color:#777;font-size:13px}
-.price{color:#6a1b9a;font-weight:bold;font-size:20px;margin:9px 0}
-button{background:#6a1b9a;color:#fff;border:none;padding:13px;width:100%;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer}
-button:active{background:#4a148c;transform:scale(.98)}
-#orderBox{background:#fff;margin:14px;padding:18px;border-radius:16px;display:none;box-shadow:0 3px 12px rgba(0,0,0,.12);border:2px solid #ffb300}
-input{width:100%;padding:14px;margin:8px 0;border:1.5px solid #ddd;border-radius:10px;font-size:16px}
-.paydetails{background:#fff8e1;border:1px solid #ffb300;padding:13px;border-radius:10px;margin:13px 0;line-height:1.7;font-size:14px}
-#payBtn{background:linear-gradient(135deg,#ffb300,#ff8f00);color:#000;font-size:18px;padding:16px}
-footer{background:#4a148c;color:#fff;text-align:center;padding:25px 12px;line-height:1.8}
+body{font-family:Arial,sans-serif;margin:0;background:#f4f4f4}
+header{background:#5b2d8e;color:white;padding:20px;text-align:center}
+.box{background:white;margin:15px;padding:20px;border-radius:10px}
+input,select{width:100%;padding:12px;margin:8px 0;box-sizing:border-box;font-size:16px}
+button{width:100%;padding:15px;background:#5b2d8e;color:white;border:none;border-radius:8px;font-size:18px}
 </style>
 </head>
 <body>
-
 <header>
-<div class="logo">π</div>
-<div class="hackathon">🏆 PI NETWORK HACKATHON</div>
 <h1>SDM Pi Market</h1>
-<p>🛒 Buy Food Items with Pi Coin</p>
-<div class="location">📍 Borno State, Nigeria</div>
+<p>Pay with Pi</p>
 </header>
 
-<div class="info">
-<h3>📍 Our Location</h3>
-SDM Pi Market, Borno State, Nigeria<br>
-Delivery in Borno State and across Nigeria<br>
-📞 Contact: 09047428383
-</div>
+<div class="box">
+<label>Choose product</label>
+<select id="product" onchange="updatePrice()">
+<option value="Rice" data-price="5">Rice - 5 Pi</option>
+<option value="Cooking Oil" data-price="3">Cooking Oil - 3 Pi</option>
+<option value="Sugar" data-price="1">Sugar - 1 Pi</option>
+</select>
 
-<div class="info">
-<h3>💳 Payment Details</h3>
-✅ We accept <b>Pi Coin only (π)</b><br>
-✅ Pay safely inside Pi Browser<br>
-✅ Fill name, address and phone before payment<br>
-✅ After payment, we will call you for delivery
-</div>
+<p><b>Price: <span id="price">5</span> Pi</b></p>
 
-<div class="grid" id="products"></div>
+<input id="name" placeholder="Your full name">
+<input id="address" placeholder="Your address">
+<input id="phone" placeholder="Your phone number">
 
-<div id="orderBox">
-<h3>🧾 Your Order Details</h3>
-<p>Product: <b id="itemName"></b></p>
-<p>Total to Pay: <b><span id="itemPrice"></span> Pi</b></p>
-<input id="name" placeholder="Your Full Name">
-<input id="address" placeholder="Address, City, Borno State, Nigeria">
-<input id="phone" type="tel" placeholder="Phone Number">
-<div class="paydetails">
-<b>💳 Payment Details:</b><br>
-Method: Pi Coin (π)<br>
-Shop: SDM Pi Market, Borno State, Nigeria<br>
-Amount: <b><span id="payAmount"></span> Pi</b>
+<button onclick="payWithPi()">Pay with Pi</button>
 </div>
-<button id="payBtn" type="button">π Pay with Pi</button>
-</div>
-
-<footer>
-<div style="font-size:38px">π 🏆</div>
-<b>SDM Pi Market</b><br>
-Pi Network Hackathon Project<br>
-📍 Borno State, Nigeria • 📞 09047428383
-</footer>
 
 <script>
-const products=[
-{name:"Rice",desc:"Quality Rice",price:8,emoji:"🍚"},
-{name:"Beans",desc:"Quality Beans",price:5,emoji:"🫘"},
-{name:"Garri",desc:"Quality Garri",price:3,emoji:"🥣"},
-{name:"Maize",desc:"Quality Maize",price:4,emoji:"🌽"},
-{name:"Yam",desc:"Fresh Yam",price:4,emoji:"🍠"},
-{name:"Palm Oil",desc:"Red Palm Oil",price:6,emoji:"🛢️"},
-{name:"Groundnut Oil",desc:"Cooking Oil",price:7,emoji:"🍾"},
-{name:"Sugar",desc:"White Sugar",price:2,emoji:"🍬"},
-{name:"Flour",desc:"Wheat Flour",price:5,emoji:"🌾"},
-{name:"Milk",desc:"Powder Milk",price:3,emoji:"🥛"},
-{name:"Spaghetti",desc:"Spaghetti Pack",price:2,emoji:"🍝"},
-{name:"Tomato Paste",desc:"Tomato Tin",price:1,emoji:"🍅"},
-{name:"Onion",desc:"Fresh Onion",price:2,emoji:"🧅"},
-{name:"Pepper",desc:"Fresh Pepper",price:2,emoji:"🌶️"},
-{name:"Salt",desc:"Table Salt",price:1,emoji:"🧂"},
-{name:"Maggi",desc:"Seasoning Cubes",price:1,emoji:"🧊"}
-];
-let currentProduct="",currentPrice=0;
-const box=document.getElementById("products");
-products.forEach(function(p){
-  const card=document.createElement("div");
-  card.className="card";
-  card.innerHTML='<div class="emoji">'+p.emoji+'</div><h3>'+p.name+'</h3><p>'+p.desc+'</p><div class="price">'+p.price+' Pi</div>';
-  const btn=document.createElement("button");
-  btn.type="button"; btn.textContent="Buy Now";
-  btn.onclick=function(){selectProduct(p.name,p.price)};
-  card.appendChild(btn);
-  box.appendChild(card);
-});
+let currentProduct = "Rice";
+let currentPrice = 5;
 
-function selectProduct(name,price){
-  currentProduct=name; currentPrice=price;
-  document.getElementById("itemName").textContent=name;
-  document.getElementById("itemPrice").textContent=price;
-  document.getElementById("payAmount").textContent=price;
-  document.getElementById("orderBox").style.display="block";
-  document.getElementById("orderBox").scrollIntoView({behavior:"smooth"});
+function updatePrice() {
+  const select = document.getElementById("product");
+  currentProduct = select.value;
+  currentPrice = parseFloat(select.options[select.selectedIndex].dataset.price);
+  document.getElementById("price").innerText = currentPrice;
 }
 
-document.getElementById("payBtn").addEventListener("click", async function(){
-  alert("Pay button clicked! Connecting to Pi...");
-  const name=document.getElementById("name").value.trim();
-  const address=document.getElementById("address").value.trim();
-  const phone=document.getElementById("phone").value.trim();
-  if(!currentProduct){alert("Please select a product first");return;}
-  if(!name||!address||!phone){alert("Please fill name, address and phone");return;}
-  if(typeof Pi==="undefined"){alert("Pi SDK not loaded. Open in Pi Browser and check internet.");return;}
+async function payWithPi() {
+  const name = document.getElementById("name").value.trim();
+  const address = document.getElementById("address").value.trim();
+  const phone = document.getElementById("phone").value.trim();
 
-  try{
-    try {
-  Pi.init({ version: "2.0", sandbox: true });
-  const auth = await Pi.authenticate(
-    ['username', 'payments'],
-    function(payment) { alert("Incomplete payment found: " + payment.identifier); }
-  );
-  alert("Login success: " + auth.user.username + ". Opening payment...");
-  const memo = "SDM Market: " + currentProduct + " for " + name + ", " + address + ", " + phone;
-  await Pi.createPayment(
-    { amount: currentPrice, memo: memo, metadata: { product: currentProduct, name: name, address: address, phone: phone } },
-    {
-      onReadyForServerApproval: function(id) { alert("Payment created! ID: " + id); },
-      onReadyForServerCompletion: function(id, txid) { alert("Payment Successful! Thank you " + name); },
-      onCancel: function(id) { alert("Payment cancelled"); },
-      onError: function(error) { alert("Payment error: " + error.message); }
-    }
-    }
-    }
-  );
-} catch (e) {
-  alert("Pi error: " + e.message);
+  if (!name || !address || !phone) {
+    alert("Please fill name, address and phone");
+    return;
+  }
+
+  try {
+    Pi.init({ version: "2.0", sandbox: true });
+
+    const auth = await Pi.authenticate(
+      ['username', 'payments'],
+      function(payment) {
+        alert("Incomplete payment found: " + payment.identifier);
+      }
+    );
+
+    alert("Login success: " + auth.user.username + ". Opening payment...");
+
+    const memo = "SDM Market: " + currentProduct + " for " + name + ", " + address + ", " + phone;
+
+    await Pi.createPayment(
+      {
+        amount: currentPrice,
+        memo: memo,
+        metadata: { product: currentProduct, name: name, address: address, phone: phone }
+      },
+      {
+        onReadyForServerApproval: function(id) {
+          alert("Payment created! ID: " + id);
+        },
+        onReadyForServerCompletion: function(id, txid) {
+          alert("Payment Successful! Thank you " + name);
+        },
+        onCancel: function(id) {
+          alert("Payment cancelled");
+        },
+        onError: function(error) {
+          alert("Payment error: " + error.message);
+        }
+      }
+    );
+  } catch (e) {
+    alert("Pi error: " + e.message);
+  }
 }
-});
 </script>
 </body>
 </html>
