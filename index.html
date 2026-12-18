@@ -1,124 +1,142 @@
-<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SDM Pi Market</title>
-<script src="https://sdk.minepi.com/pi-sdk.js"></script>
-<script>
-  Pi.init({ version: "2.0", sandbox: false });
-</script>
+<title>SDM Pi Market - Shop with Pi</title>
 <style>
-  body{font-family:Arial,sans-serif;margin:0;background:#f5f5f5;padding:15px}
-  h1{text-align:center;color:#6a1b9a}
-  .product{background:white;padding:15px;margin:10px 0;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
-  .product h3{margin:0 0 5px 0}
-  .price{color:#6a1b9a;font-weight:bold;font-size:18px}
-  button{background:#6a1b9a;color:white;border:none;padding:12px;width:100%;border-radius:8px;font-size:16px;margin-top:10px;cursor:pointer}
-  input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-  #orderBox{background:white;padding:15px;border-radius:10px;margin-top:20px;display:none}
+body{font-family:Arial,sans-serif;margin:0;background:#fff8f0;padding:0}
+header{background:#6a1b9a;color:#fff;padding:15px;text-align:center}
+header img{width:90px;border-radius:10px}
+.logo{font-size:24px;font-weight:bold}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.product{background:#fff;border:1px solid #ddd;border-radius:12px;padding:10px;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+.product img{width:100%;height:130px;object-fit:cover;border-radius:8px}
+.product h3{margin:8px 0 4px;font-size:16px}
+.product p{font-size:13px;color:#555;margin:4px 0}
+button{background:#6a1b9a;color:#fff;border:none;padding:10px 14px;border-radius:8px;width:100%;font-weight:bold;cursor:pointer;margin-top:6px}
+button:hover{background:#4a148c}
+.form{padding:12px;background:#fff;margin:12px;border-radius:12px;border:1px solid #ddd}
+input,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+footer{text-align:center;padding:15px;color:#888;font-size:12px}
+.hackathon{background:#ffd600;color:#000;padding:6px;font-weight:bold;text-align:center}
 </style>
 </head>
 <body>
 
-<h1>SDM Pi Market</h1>
-<p style="text-align:center">Pay with Pi - Delivery in Nigeria</p>
+<div class="hackathon">🏆 PI HACKATHON 2026 - OFFICIAL ENTRY 🏆</div>
+
+<header>
+<img src="https://minepi.com/logo.png" alt="Pi Hackathon Logo">
+<div class="logo">SDM Pi Market</div>
+<p>Shop with Pi - Fast Delivery in Abuja</p>
+<button onclick="loginWithPi()" style="background:#ffd600;color:#000;">Login with Pi</button>
+<p id="welcome"></p>
+</header>
+
+<div class="products">
 
 <div class="product">
-  <h3>Rice</h3>
-  <p>Quality Rice</p>
-  <div class="price">8 Pi</div>
-  <button onclick="selectProduct('Rice', 8)">Buy Rice - 8 Pi</button>
-</div>
-
-<div class="product">
-  <h3>Beans</h3>
-  <p>Quality Beans</p>
-  <div class="price">5 Pi</div>
-  <button onclick="selectProduct('Beans', 5)">Buy Beans - 5 Pi</button>
-</div>
-
-<div class="product">
-  <h3>Garri</h3>
-  <p>Quality Garri</p>
-  <div class="price">3 Pi</div>
-  <button onclick="selectProduct('Garri', 3)">Buy Garri - 3 Pi</button>
+<img src="https://images.unsplash.com/photo-1585032226651-759b368d7246?w=400">
+<h3>Maggie Cubes</h3>
+<p>Original Maggie seasoning - 10 cubes. Makes soup sweet!</p>
+<p><b>0.5 Pi</b></p>
+<button onclick="buyProduct('Maggie Cubes',0.5)">Buy with Pi</button>
 </div>
 
 <div class="product">
-  <h3>Maize</h3>
-  <p>Quality Maize</p>
-  <div class="price">4 Pi</div>
-  <button onclick="selectProduct('Maize', 4)">Buy Maize - 4 Pi</button>
+<img src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400">
+<h3>Spaghetti</h3>
+<p>Long tasty Spaghetti - 500g. Best for Jollof Spaghetti!</p>
+<p><b>1 Pi</b></p>
+<button onclick="buyProduct('Spaghetti',1)">Buy with Pi</button>
 </div>
 
-<div id="orderBox">
-  <h3>Your Order: <span id="selectedItem"></span></h3>
-  <p>Total: <b><span id="selectedPrice"></span> Pi</b></p>
-  
-  <input type="text" id="name" placeholder="Your Full Name">
-  <input type="text" id="address" placeholder="Your Address, City, State">
-  <input type="tel" id="phone" placeholder="Your Phone Number">
-  
-  <button onclick="payWithPi()">Pay with Pi</button>
+<div class="product">
+<img src="https://images.unsplash.com/photo-1590301157890-4810ed352733?w=400">
+<h3>Garri</h3>
+<p>Clean White / Yellow Garri - 1 Paint. No sand!</p>
+<p><b>1.5 Pi</b></p>
+<button onclick="buyProduct('Garri',1.5)">Buy with Pi</button>
 </div>
 
+<div class="product">
+<img src="https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=400">
+<h3>Original Honey</h3>
+<p>Pure Original Honey - 1 Bottle. No sugar added!</p>
+<p><b>2 Pi</b></p>
+<button onclick="buyProduct('Original Honey',2)">Buy with Pi</button>
+</div>
+
+<div class="product">
+<img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400">
+<h3>Rice - 5kg</h3>
+<p>Clean Foreign Rice - 5kg Bag. No stone!</p>
+<p><b>3 Pi</b></p>
+<button onclick="buyProduct('Rice 5kg',3)">Buy with Pi</button>
+</div>
+
+<div class="product">
+<img src="https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400">
+<h3>Groundnut Oil</h3>
+<p>Pure Groundnut Oil - 1 Litre. Good for cooking!</p>
+<p><b>2 Pi</b></p>
+<button onclick="buyProduct('Groundnut Oil',2)">Buy with Pi</button>
+</div>
+
+<div class="product">
+<img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400">
+<h3>Milk</h3>
+<p>Full Cream Milk - 1 Tin. For tea and pap!</p>
+<p><b>0.8 Pi</b></p>
+<button onclick="buyProduct('Milk',0.8)">Buy with Pi</button>
+</div>
+
+<div class="product">
+<img src="https://images.unsplash.com/photo-1587486913049-53fc88980cfc?w=400">
+<h3>Sugar</h3>
+<p>Fine Sugar - 1kg. Sweet for tea!</p>
+<p><b>0.7 Pi</b></p>
+<button onclick="buyProduct('Sugar',0.7)">Buy with Pi</button>
+</div>
+
+<div class="product">
+<img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=400">
+<h3>Tomato Paste</h3>
+<p>Fresh Tomato Paste - 1 Sachet. For stew!</p>
+<p><b>0.5 Pi</b></p>
+<button onclick="buyProduct('Tomato Paste',0.5)">Buy with Pi</button>
+</div>
+
+<div class="product">
+<img src="https://images.unsplash.com/photo-1599490659213-e2b9527bd087?w=400">
+<h3>Salt</h3>
+<p>Fine Iodized Salt - 1 Pack.</p>
+<p><b>0.3 Pi</b></p>
+<button onclick="buyProduct('Salt',0.3)">Buy with Pi</button>
+</div>
+
+<div class="product">
+<img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400">
+<h3>Beans</h3>
+<p>Clean Honey Beans - 1 Paint. No weevil!</p>
+<p><b>1.5 Pi</b></p>
+<button onclick="buyProduct('Beans',1.5)">Buy with Pi</button>
+</div>
+
+</div>
+
+<div class="form">
+<h3>Your Delivery Details</h3>
+<input type="text" id="custName" placeholder="Your Full Name">
+<input type="tel" id="custPhone" placeholder="Your Phone Number e.g 0803...">
+<textarea id="custAddress" placeholder="Your Delivery Address e.g No 5, Area 1, Garki Abuja"></textarea>
+<p id="selectedProduct" style="font-weight:bold;color:#6a1b9a;">Select a product to buy 👆</p>
+<button onclick="checkoutWithPi()">Pay with Pi Now</button>
+</div>
+
+<footer>SDM Pi Market • Abuja • Pay with Pi • Pi Hackathon 2026</footer>
+
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <script>
-let currentProduct = "";
-let currentPrice = 0;
-
-function selectProduct(name, price) {
-  currentProduct = name;
-  currentPrice = price;
-  document.getElementById("selectedItem").innerText = name;
-  document.getElementById("selectedPrice").innerText = price;
-  document.getElementById("orderBox").style.display = "block";
-  document.getElementById("orderBox").scrollIntoView({behavior: "smooth"});
-}
-
-async function payWithPi() {
-  const name = document.getElementById("name").value.trim();
-  const address = document.getElementById("address").value.trim();
-  const phone = document.getElementById("phone").value.trim();
-
-  if (!name || !address || !phone) {
-    alert("Please fill your name, address and phone number");
-    return;
-  }
-
-  const memo = "SDM Market Order: " + currentProduct + " for " + name + ", " + address + ", " + phone + ", Total " + currentPrice + " Pi";
-
-  try {
-    // First authenticate user
-    const auth = await Pi.authenticate(['payments'], function(payment) {
-      console.log("Incomplete payment found", payment);
-    });
-
-    // Then create payment
-    const payment = await Pi.createPayment({
-      amount: currentPrice,
-      memo: memo,
-      metadata: { product: currentProduct, name: name, address: address, phone: phone }
-    }, {
-      onReadyForServerApproval: function(paymentId) {
-        alert("Payment created. We saved your details. Payment ID: " + paymentId);
-      },
-      onReadyForServerCompletion: function(paymentId, txid) {
-        alert("Payment Successful! Thank you " + name + ". TXID: " + txid);
-      },
-      onCancel: function(paymentId) {
-        alert("Payment cancelled");
-      },
-      onError: function(error, payment) {
-        alert("Payment error: " + error.message);
-      }
-    });
-
-  } catch (err) {
-    alert("Please open this shop inside Pi Browser to pay. Error: " + err.message);
-  }
-}
-</script>
-
-</body>
-</html>
+Pi.init({ version: "2.0", sandbox: true });
+let currentProduct = null;
