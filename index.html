@@ -148,6 +148,8 @@ document.getElementById("payBtn").addEventListener("click", async function(){
       onCancel: function(id) { alert("Payment cancelled"); },
       onError: function(error) { alert("Payment error: " + error.message); }
     }
+    }
+    }
   );
 } catch (e) {
   alert("Pi error: " + e.message);
