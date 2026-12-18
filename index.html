@@ -1,50 +1,79 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SDM Pi Market</title>
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<script>
+  Pi.init({ version: "2.0", sandbox: false });
+</script>
 <style>
-body{font-family:Arial,sans-serif;margin:0;background:#f4f4f4}
-header{background:#5b2d8e;color:white;padding:20px;text-align:center}
-.box{background:white;margin:15px;padding:20px;border-radius:10px}
-input,select{width:100%;padding:12px;margin:8px 0;box-sizing:border-box;font-size:16px}
-button{width:100%;padding:15px;background:#5b2d8e;color:white;border:none;border-radius:8px;font-size:18px}
+  body{font-family:Arial,sans-serif;margin:0;background:#f5f5f5;padding:15px}
+  h1{text-align:center;color:#6a1b9a}
+  .product{background:white;padding:15px;margin:10px 0;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+  .product h3{margin:0 0 5px 0}
+  .price{color:#6a1b9a;font-weight:bold;font-size:18px}
+  button{background:#6a1b9a;color:white;border:none;padding:12px;width:100%;border-radius:8px;font-size:16px;margin-top:10px;cursor:pointer}
+  input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+  #orderBox{background:white;padding:15px;border-radius:10px;margin-top:20px;display:none}
 </style>
 </head>
 <body>
-<header>
+
 <h1>SDM Pi Market</h1>
-<p>Pay with Pi</p>
-</header>
+<p style="text-align:center">Pay with Pi - Delivery in Nigeria</p>
 
-<div class="box">
-<label>Choose product</label>
-<select id="product" onchange="updatePrice()">
-<option value="Rice" data-price="5">Rice - 5 Pi</option>
-<option value="Cooking Oil" data-price="3">Cooking Oil - 3 Pi</option>
-<option value="Sugar" data-price="1">Sugar - 1 Pi</option>
-</select>
+<div class="product">
+  <h3>Rice</h3>
+  <p>Quality Rice</p>
+  <div class="price">8 Pi</div>
+  <button onclick="selectProduct('Rice', 8)">Buy Rice - 8 Pi</button>
+</div>
 
-<p><b>Price: <span id="price">5</span> Pi</b></p>
+<div class="product">
+  <h3>Beans</h3>
+  <p>Quality Beans</p>
+  <div class="price">5 Pi</div>
+  <button onclick="selectProduct('Beans', 5)">Buy Beans - 5 Pi</button>
+</div>
 
-<input id="name" placeholder="Your full name">
-<input id="address" placeholder="Your address">
-<input id="phone" placeholder="Your phone number">
+<div class="product">
+  <h3>Garri</h3>
+  <p>Quality Garri</p>
+  <div class="price">3 Pi</div>
+  <button onclick="selectProduct('Garri', 3)">Buy Garri - 3 Pi</button>
+</div>
 
-<button onclick="payWithPi()">Pay with Pi</button>
+<div class="product">
+  <h3>Maize</h3>
+  <p>Quality Maize</p>
+  <div class="price">4 Pi</div>
+  <button onclick="selectProduct('Maize', 4)">Buy Maize - 4 Pi</button>
+</div>
+
+<div id="orderBox">
+  <h3>Your Order: <span id="selectedItem"></span></h3>
+  <p>Total: <b><span id="selectedPrice"></span> Pi</b></p>
+  
+  <input type="text" id="name" placeholder="Your Full Name">
+  <input type="text" id="address" placeholder="Your Address, City, State">
+  <input type="tel" id="phone" placeholder="Your Phone Number">
+  
+  <button onclick="payWithPi()">Pay with Pi</button>
 </div>
 
 <script>
-let currentProduct = "Rice";
-let currentPrice = 5;
+let currentProduct = "";
+let currentPrice = 0;
 
-function updatePrice() {
-  const select = document.getElementById("product");
-  currentProduct = select.value;
-  currentPrice = parseFloat(select.options[select.selectedIndex].dataset.price);
-  document.getElementById("price").innerText = currentPrice;
+function selectProduct(name, price) {
+  currentProduct = name;
+  currentPrice = price;
+  document.getElementById("selectedItem").innerText = name;
+  document.getElementById("selectedPrice").innerText = price;
+  document.getElementById("orderBox").style.display = "block";
+  document.getElementById("orderBox").scrollIntoView({behavior: "smooth"});
 }
 
 async function payWithPi() {
@@ -53,49 +82,43 @@ async function payWithPi() {
   const phone = document.getElementById("phone").value.trim();
 
   if (!name || !address || !phone) {
-    alert("Please fill name, address and phone");
+    alert("Please fill your name, address and phone number");
     return;
   }
 
+  const memo = "SDM Market Order: " + currentProduct + " for " + name + ", " + address + ", " + phone + ", Total " + currentPrice + " Pi";
+
   try {
-    Pi.init({ version: "2.0", sandbox: true });
+    // First authenticate user
+    const auth = await Pi.authenticate(['payments'], function(payment) {
+      console.log("Incomplete payment found", payment);
+    });
 
-    const auth = await Pi.authenticate(
-      ['username', 'payments'],
-      function(payment) {
-        alert("Incomplete payment found: " + payment.identifier);
-      }
-    );
-
-    alert("Login success: " + auth.user.username + ". Opening payment...");
-
-    const memo = "SDM Market: " + currentProduct + " for " + name + ", " + address + ", " + phone;
-
-    await Pi.createPayment(
-      {
-        amount: currentPrice,
-        memo: memo,
-        metadata: { product: currentProduct, name: name, address: address, phone: phone }
+    // Then create payment
+    const payment = await Pi.createPayment({
+      amount: currentPrice,
+      memo: memo,
+      metadata: { product: currentProduct, name: name, address: address, phone: phone }
+    }, {
+      onReadyForServerApproval: function(paymentId) {
+        alert("Payment created. We saved your details. Payment ID: " + paymentId);
       },
-      {
-        onReadyForServerApproval: function(id) {
-          alert("Payment created! ID: " + id);
-        },
-        onReadyForServerCompletion: function(id, txid) {
-          alert("Payment Successful! Thank you " + name);
-        },
-        onCancel: function(id) {
-          alert("Payment cancelled");
-        },
-        onError: function(error) {
-          alert("Payment error: " + error.message);
-        }
+      onReadyForServerCompletion: function(paymentId, txid) {
+        alert("Payment Successful! Thank you " + name + ". TXID: " + txid);
+      },
+      onCancel: function(paymentId) {
+        alert("Payment cancelled");
+      },
+      onError: function(error, payment) {
+        alert("Payment error: " + error.message);
       }
-    );
-  } catch (e) {
-    alert("Pi error: " + e.message);
+    });
+
+  } catch (err) {
+    alert("Please open this shop inside Pi Browser to pay. Error: " + err.message);
   }
 }
 </script>
+
 </body>
 </html>
