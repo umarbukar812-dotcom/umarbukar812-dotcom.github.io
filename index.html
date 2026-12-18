@@ -132,23 +132,26 @@ document.getElementById("payBtn").addEventListener("click", async function(){
   if(typeof Pi==="undefined"){alert("Pi SDK not loaded. Open in Pi Browser and check internet.");return;}
 
   try{
-    Pi.init({version:"2.0", sandbox:true});
-    alert("Pi connected. Please approve login...");
-    const auth=await Pi.authenticate(['payments'],function(payment){console.log("Incomplete",payment);});
-    alert("Login success: "+auth.user.username+". Opening payment...");
-    const memo="SDM Market: "+currentProduct+" for "+name+", "+address+", "+phone;
-    await Pi.createPayment(
-      {amount:currentPrice,memo:memo,metadata:{product:currentProduct,name:name,address:address,phone:phone}},
-      {
-        onReadyForServerApproval:function(id){alert("Payment created! ID: "+id);},
-        onReadyForServerCompletion:function(id,txid){alert("Payment Successful! Thank you "+name);},
-        onCancel:function(id){alert("Payment cancelled");},
-        onError:function(error){alert("Payment error: "+error.message);}
-      }
-    );
-  }catch(err){
-    alert("Error: "+(err.message||err));
-  }
+    try {
+  Pi.init({ version: "2.0", sandbox: true });
+  const auth = await Pi.authenticate(
+    ['username', 'payments'],
+    function(payment) { alert("Incomplete payment found: " + payment.identifier); }
+  );
+  alert("Login success: " + auth.user.username + ". Opening payment...");
+  const memo = "SDM Market: " + currentProduct + " for " + name + ", " + address + ", " + phone;
+  await Pi.createPayment(
+    { amount: currentPrice, memo: memo, metadata: { product: currentProduct, name: name, address: address, phone: phone } },
+    {
+      onReadyForServerApproval: function(id) { alert("Payment created! ID: " + id); },
+      onReadyForServerCompletion: function(id, txid) { alert("Payment Successful! Thank you " + name); },
+      onCancel: function(id) { alert("Payment cancelled"); },
+      onError: function(error) { alert("Payment error: " + error.message); }
+    }
+  );
+} catch (e) {
+  alert("Pi error: " + e.message);
+}
 });
 </script>
 </body>
