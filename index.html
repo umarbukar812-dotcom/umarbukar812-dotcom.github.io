@@ -1,142 +1,87 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SDM Pi Market - Shop with Pi</title>
+<title>SDM Pi Market - Maiduguri</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
-body{font-family:Arial,sans-serif;margin:0;background:#fff8f0;padding:0}
-header{background:#6a1b9a;color:#fff;padding:15px;text-align:center}
-header img{width:90px;border-radius:10px}
-.logo{font-size:24px;font-weight:bold}
-.products{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
-.product{background:#fff;border:1px solid #ddd;border-radius:12px;padding:10px;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
-.product img{width:100%;height:130px;object-fit:cover;border-radius:8px}
-.product h3{margin:8px 0 4px;font-size:16px}
-.product p{font-size:13px;color:#555;margin:4px 0}
-button{background:#6a1b9a;color:#fff;border:none;padding:10px 14px;border-radius:8px;width:100%;font-weight:bold;cursor:pointer;margin-top:6px}
-button:hover{background:#4a148c}
-.form{padding:12px;background:#fff;margin:12px;border-radius:12px;border:1px solid #ddd}
-input,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-footer{text-align:center;padding:15px;color:#888;font-size:12px}
-.hackathon{background:#ffd600;color:#000;padding:6px;font-weight:bold;text-align:center}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f6f2fb;color:#222}
+header{background:linear-gradient(135deg,#4b1d7a,#8e44ad);color:#fff;text-align:center;padding:28px 15px}
+.logo{width:85px;height:85px;margin:auto;background:#fff;color:#5b2d8e;border:4px solid #f1c40f;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:bold}
+.badge{display:inline-block;background:#f1c40f;color:#4b1d7a;font-weight:bold;padding:7px 14px;border-radius:20px;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;padding:16px}
+.card{background:#fff;border-radius:14px;padding:18px;text-align:center;box-shadow:0 3px 10px #ddd}
+.emoji{font-size:52px}.price{color:#5b2d8e;font-size:20px;font-weight:bold}
+button{width:100%;padding:13px;background:#5b2d8e;color:#fff;border:none;border-radius:9px;font-size:16px;font-weight:bold;cursor:pointer}
+.box{background:#fff;margin:16px;padding:20px;border-radius:14px;box-shadow:0 3px 10px #ddd}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
+footer{text-align:center;padding:22px;color:#555}
 </style>
 </head>
 <body>
-
-<div class="hackathon">🏆 PI HACKATHON 2026 - OFFICIAL ENTRY 🏆</div>
-
 <header>
-<img src="https://minepi.com/logo.png" alt="Pi Hackathon Logo">
-<div class="logo">SDM Pi Market</div>
-<p>Shop with Pi - Fast Delivery in Abuja</p>
-<button onclick="loginWithPi()" style="background:#ffd600;color:#000;">Login with Pi</button>
-<p id="welcome"></p>
+<div class="logo">π</div>
+<h1>SDM Pi Market</h1>
+<p>Quality Foodstuffs, Pay with Pi</p>
+<div class="badge">🏆 Pi Hackathon Project</div>
+<p>📍 Maiduguri, Borno State, Nigeria</p>
 </header>
 
-<div class="products">
+<div class="grid" id="products"></div>
 
-<div class="product">
-<img src="https://images.unsplash.com/photo-1585032226651-759b368d7246?w=400">
-<h3>Maggie Cubes</h3>
-<p>Original Maggie seasoning - 10 cubes. Makes soup sweet!</p>
-<p><b>0.5 Pi</b></p>
-<button onclick="buyProduct('Maggie Cubes',0.5)">Buy with Pi</button>
+<div class="box" id="checkout">
+<h2>Checkout</h2>
+<p>Selected: <b id="selected">Rice</b> - <b id="selectedPrice">5</b> Pi</p>
+<input id="name" placeholder="Your full name">
+<input id="address" placeholder="Delivery address in Maiduguri">
+<input id="phone" placeholder="Phone number">
+<button onclick="payWithPi()">Pay with Pi</button>
 </div>
 
-<div class="product">
-<img src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400">
-<h3>Spaghetti</h3>
-<p>Long tasty Spaghetti - 500g. Best for Jollof Spaghetti!</p>
-<p><b>1 Pi</b></p>
-<button onclick="buyProduct('Spaghetti',1)">Buy with Pi</button>
-</div>
+<footer>SDM Pi Market<br>Maiduguri, Borno State, Nigeria<br>Powered by Pi Network π</footer>
 
-<div class="product">
-<img src="https://images.unsplash.com/photo-1590301157890-4810ed352733?w=400">
-<h3>Garri</h3>
-<p>Clean White / Yellow Garri - 1 Paint. No sand!</p>
-<p><b>1.5 Pi</b></p>
-<button onclick="buyProduct('Garri',1.5)">Buy with Pi</button>
-</div>
-
-<div class="product">
-<img src="https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=400">
-<h3>Original Honey</h3>
-<p>Pure Original Honey - 1 Bottle. No sugar added!</p>
-<p><b>2 Pi</b></p>
-<button onclick="buyProduct('Original Honey',2)">Buy with Pi</button>
-</div>
-
-<div class="product">
-<img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400">
-<h3>Rice - 5kg</h3>
-<p>Clean Foreign Rice - 5kg Bag. No stone!</p>
-<p><b>3 Pi</b></p>
-<button onclick="buyProduct('Rice 5kg',3)">Buy with Pi</button>
-</div>
-
-<div class="product">
-<img src="https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400">
-<h3>Groundnut Oil</h3>
-<p>Pure Groundnut Oil - 1 Litre. Good for cooking!</p>
-<p><b>2 Pi</b></p>
-<button onclick="buyProduct('Groundnut Oil',2)">Buy with Pi</button>
-</div>
-
-<div class="product">
-<img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400">
-<h3>Milk</h3>
-<p>Full Cream Milk - 1 Tin. For tea and pap!</p>
-<p><b>0.8 Pi</b></p>
-<button onclick="buyProduct('Milk',0.8)">Buy with Pi</button>
-</div>
-
-<div class="product">
-<img src="https://images.unsplash.com/photo-1587486913049-53fc88980cfc?w=400">
-<h3>Sugar</h3>
-<p>Fine Sugar - 1kg. Sweet for tea!</p>
-<p><b>0.7 Pi</b></p>
-<button onclick="buyProduct('Sugar',0.7)">Buy with Pi</button>
-</div>
-
-<div class="product">
-<img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=400">
-<h3>Tomato Paste</h3>
-<p>Fresh Tomato Paste - 1 Sachet. For stew!</p>
-<p><b>0.5 Pi</b></p>
-<button onclick="buyProduct('Tomato Paste',0.5)">Buy with Pi</button>
-</div>
-
-<div class="product">
-<img src="https://images.unsplash.com/photo-1599490659213-e2b9527bd087?w=400">
-<h3>Salt</h3>
-<p>Fine Iodized Salt - 1 Pack.</p>
-<p><b>0.3 Pi</b></p>
-<button onclick="buyProduct('Salt',0.3)">Buy with Pi</button>
-</div>
-
-<div class="product">
-<img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400">
-<h3>Beans</h3>
-<p>Clean Honey Beans - 1 Paint. No weevil!</p>
-<p><b>1.5 Pi</b></p>
-<button onclick="buyProduct('Beans',1.5)">Buy with Pi</button>
-</div>
-
-</div>
-
-<div class="form">
-<h3>Your Delivery Details</h3>
-<input type="text" id="custName" placeholder="Your Full Name">
-<input type="tel" id="custPhone" placeholder="Your Phone Number e.g 0803...">
-<textarea id="custAddress" placeholder="Your Delivery Address e.g No 5, Area 1, Garki Abuja"></textarea>
-<p id="selectedProduct" style="font-weight:bold;color:#6a1b9a;">Select a product to buy 👆</p>
-<button onclick="checkoutWithPi()">Pay with Pi Now</button>
-</div>
-
-<footer>SDM Pi Market • Abuja • Pay with Pi • Pi Hackathon 2026</footer>
-
-<script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <script>
-Pi.init({ version: "2.0", sandbox: true });
-let currentProduct = null;
+const products=[
+["Rice",5,"🍚"],["Sugar",1,"🍬"],["Spaghetti",2,"🍝"],["Garri",2,"🥣"],
+["Tomato",1,"🍅"],["Semovita",3,"🌾"],["Palm Oil",4,"🫙"],["Groundnut Oil",4,"🥜"],
+["Beans",3,"🫘"],["Flour",3,"🌾"],["Maize",2,"🌽"],["Indomie Noodles",1,"🍜"],
+["Milk",2,"🥛"],["Salt",0.5,"🧂"],["Tea",1,"🍵"]
+];
+let currentProduct="Rice",currentPrice=5;
+const grid=document.getElementById("products");
+products.forEach(p=>{
+ grid.innerHTML+=`<div class="card"><div class="emoji">${p[2]}</div><h3>${p[0]}</h3><p class="price">${p[1]} Pi</p><button onclick="selectProduct('${p[0]}',${p[1]})">Buy Now</button></div>`;
+});
+function selectProduct(name,price){
+ currentProduct=name;currentPrice=price;
+ document.getElementById("selected").innerText=name;
+ document.getElementById("selectedPrice").innerText=price;
+ document.getElementById("checkout").scrollIntoView({behavior:"smooth"});
+}
+async function payWithPi(){
+ const name=document.getElementById("name").value.trim();
+ const address=document.getElementById("address").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ if(!name||!address||!phone){alert("Please fill name, address and phone");return;}
+ try{
+  Pi.init({version:"2.0",sandbox:true});
+  const auth=await Pi.authenticate(['username','payments'],function(payment){
+   alert("Incomplete payment found: "+payment.identifier);
+  });
+  alert("Login success: "+auth.user.username+". Opening payment...");
+  const memo="SDM Market: "+currentProduct+" for "+name+", "+address+", "+phone;
+  await Pi.createPayment(
+   {amount:currentPrice,memo:memo,metadata:{product:currentProduct,name:name,address:address,phone:phone}},
+   {
+    onReadyForServerApproval:function(id){alert("Payment created! ID: "+id);},
+    onReadyForServerCompletion:function(id,txid){alert("Payment Successful! Thank you "+name);},
+    onCancel:function(id){alert("Payment cancelled");},
+    onError:function(error){alert("Payment error: "+error.message);}
+   }
+  );
+ }catch(e){alert("Pi error: "+e.message);}
+}
+</script>
+</body>
+</html>
