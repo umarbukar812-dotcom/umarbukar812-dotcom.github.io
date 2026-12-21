@@ -61,8 +61,8 @@ async function payWithPi(){
   setStatus("Login success: "+auth.user.username+". Opening payment...");
   const memo="SDM Market: "+currentProduct+" for "+name+", "+address+", "+phone;
   await Pi.createPayment({amount:currentPrice,memo:memo,metadata:{product:currentProduct,name:name,address:address,phone:phone}},{
-   onReadyForServerApproval:function(id){setStatus("Payment created! ID: "+id);},
-   onReadyForServerCompletion:function(id,txid){setStatus("Payment Successful! Thank you "+name);},
+   onReadyForServerApproval:function(id){setStatus("Payment created! ID: "+id);`onReadyForServerApproval:function(id){setStatus("Approving...");fetch("https://small-paper-03a2.umarbukar812.workers.dev/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id})});},`,
+   onReadyForServerCompletion:function(id,txid){setStatus("Payment Successful! Thank you "+name);`fetch("https://small-paper-03a2.umarbukar812.workers.dev/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id,txid:txid})});`},
    onCancel:function(id){setStatus("Payment cancelled.");},
    onError:function(error){setStatus("Payment error: "+error.message);}
   });
