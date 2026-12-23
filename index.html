@@ -37,14 +37,25 @@ footer{text-align:center;padding:22px;color:#555}
 <input id="name" placeholder="Your full name">
 <input id="address" placeholder="Delivery address in Maiduguri">
 <input id="phone" placeholder="Phone number">
-<button type="button" onclick="payWithPi()">Pay with Pi</button>
+<button type="button" onclick="payWithPi()">Pay with Pi</button><button type="button" style="background:#1e8449;margin-top:12px" onclick="claimPayout()">Claim 0.01 Test Pi</button>
 <button type="button" class="claim" onclick="claimPayout()">Claim 0.01 Test Pi</button>
 <div id="status">Status: Ready. Fill form and tap Pay with Pi.</div>
 </div>
 
 <footer>SDM Pi Market<br>Maiduguri, Borno State, Nigeria<br>Powered by Pi Network π</footer>
 
-<script>
+<script>async function claimPayout(){
+  try{
+    setStatus("Logging in for payout...");
+    Pi.init({version:"2.0",sandbox:true});
+    const auth=await Pi.authenticate(["username","payments","wallet_address"],function(p){setStatus("Incomplete payment: "+p.identifier);});
+    setStatus("Sending 0.01 Test Pi to "+auth.user.username+"...");
+    const r=await fetch("https://small-paper-03a2.umarbukar812.workers.dev/api/payout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:auth.accessToken,amount:0.01})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||"Payout failed");
+    setStatus("Payout success. TXID: "+d.txid);
+  }catch(e){ setStatus("Payout error: "+e.message); }
+}</script><script>
 const API = "https://small-paper-03a2.umarbukar812.workers.dev";
 const products=[["Rice",5,"🍚"],["Sugar",1,"🍬"],["Spaghetti",2,"🍝"],["Garri",2,"🥣"],["Tomato",1,"🍅"],["Semovita",3,"🌾"],["Palm Oil",4,"🫙"],["Groundnut Oil",4,"🥜"],["Beans",3,"🫘"],["Flour",3,"🌾"],["Maize",2,"🌽"],["Indomie Noodles",1,"🍜"],["Milk",2,"🥛"],["Salt",0.5,"🧂"],["Tea",1,"🍵"]];
 let currentProduct="Rice", currentPrice=5;
