@@ -28,14 +28,13 @@ export default {
       }
 
       if (url.pathname === "/api/payout") {
-        // Verify the Pi user from their access token, never trust a uid from the browser
         const meRes = await fetch("https://api.minepi.com/v2/me", {
           headers: { "Authorization": "Bearer " + body.accessToken }
         });
         if (!meRes.ok) throw new Error("Pi login verification failed");
         const me = await meRes.json();
 
-        const amount = Math.min(Number(body.amount) || 0.01, 0.1); // test cap
+        const amount = Math.min(Number(body.amount) || 0.01, 0.1);
         const createRes = await pi("/v2/payments", {
           payment: {
             amount,
@@ -83,24 +82,24 @@ async function submitPiPayment(env, destination, amount, memo) {
   const seq = BigInt(acct.sequence) + 1n;
 
   const tx = concat(
-    u32(0), pub,                       // source account
-    u32(100000),                       // fee: 0.01 Pi
+    u32(0), pub,
+    u32(100000),
     i64(seq),
-    u32(0),                            // preconditions: none
-    u32(1), xdrString(memo),           // memo text = payment identifier
-    u32(1),                            // 1 operation
-    u32(0),                            // no operation source
-    u32(1),                            // payment operation
-    u32(0), strkeyDecode(destination),  // destination
-    u32(0),                            // native asset
+    u32(0),
+    u32(1), xdrString(memo),
+    u32(1),
+    u32(0),
+    u32(1),
+    u32(0), strkeyDecode(destination),
+    u32(0),
     i64(BigInt(Math.round(amount * 10000000))),
-    u32(0),                            // tx ext
-    u32(0)                             // envelope ext placeholder removed below
+    u32(0),
+    u32(0)
   ).slice(0, -4);
 
   const networkId = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(passphrase)));
   const payload = concat(networkId, u32(2), tx);
-  const sig = new Uint8Array(await crypto.subtle.sign("Ed25519", priv, payload));
+  const sig = new Uint8Array(await crypto.subtle.sign("Ed25519", priv, new Uint8Array(await crypto.subtle.digest("SHA-256", payload))));
 
   const envelope = concat(u32(2), tx, u32(1), pub.slice(-4), u32(sig.length), pad4(sig));
   const form = new URLSearchParams({ tx: btoa(String.fromCharCode(...envelope)) });
@@ -132,7 +131,7 @@ function strkeyDecode(s) {
     value = (value << 5) | alphabet.indexOf(c); bits += 5;
     if (bits >= 8) { out.push((value >>> (bits - 8)) & 255); bits -= 8; }
   }
-  return new Uint8Array(out.slice(1, -2)); // strip version byte and CRC16
+  return new Uint8Array(out.slice(1, -2));
 }
 function strkeyEncode(version, payload) {
   const data = concat(new Uint8Array([version]), payload);
