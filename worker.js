@@ -10,7 +10,10 @@ export default {
     if (url.pathname === "/api/approve") path = `/v2/payments/${id}/approve`;
     else if (url.pathname === "/api/complete") path = `/v2/payments/${id}/complete`;
     else return new Response(JSON.stringify({error:"not found"}),{status:404,headers:cors});
-    const key = env.PI_API_KEY || env.PI_API || env.PI_SECRET_KEY;
+    const key = body.network === "mainnet"
+      ? env.PI_API_KEY_MAINNET
+      : (env.PI_API_KEY || env.PI_API || env.PI_SECRET_KEY);
+    if (!key) return new Response(JSON.stringify({error:"missing api key for "+(body.network||"testnet")}),{status:500,headers:cors});
     const r = await fetch("https://api.minepi.com"+path,{
       method:"POST",
       headers:{"Authorization":"Key "+key,"Content-Type":"application/json"},
