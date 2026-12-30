@@ -13,7 +13,6 @@ header{background:linear-gradient(135deg,#4b1d7a,#8e44ad);color:#fff;text-align:
 .card{background:#fff;border-radius:14px;padding:18px;text-align:center;box-shadow:0 3px 10px #ddd}
 .emoji{font-size:52px}.price{color:#5b2d8e;font-size:20px;font-weight:bold}
 button{width:100%;padding:13px;background:#5b2d8e;color:#fff;border:none;border-radius:9px;font-size:16px;font-weight:bold}
-.claim{background:#1e8449;margin-top:12px}
 .box{background:#fff;margin:16px;padding:20px;border-radius:14px;box-shadow:0 3px 10px #ddd}
 input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
 #status{background:#fff3cd;border:1px solid #f1c40f;padding:12px;border-radius:8px;margin-top:12px;font-weight:bold;word-break:break-word}
@@ -27,6 +26,7 @@ footer{text-align:center;padding:22px;color:#555}
 <p>Quality Foodstuffs, Pay with Pi</p>
 <div class="badge">🏆 Pi Hackathon Project</div>
 <p>📍 Maiduguri, Borno State, Nigeria</p>
+<p id="networkLabel"></p>
 </header>
 
 <div class="grid" id="products"></div>
@@ -37,25 +37,20 @@ footer{text-align:center;padding:22px;color:#555}
 <input id="name" placeholder="Your full name">
 <input id="address" placeholder="Delivery address in Maiduguri">
 <input id="phone" placeholder="Phone number">
-<button type="button" onclick="payWithPi()">Pay with Pi</button><button type="button" style="background:#1e8449;margin-top:12px" onclick="claimPayout()">Claim 0.01 Test Pi</button>
+<button type="button" onclick="payWithPi()">Pay with Pi</button>
+<button type="button" id="claimBtn" style="background:#1e8449;margin-top:12px" onclick="claimPayout()">Claim 0.01 Test Pi</button>
 <div id="status">Status: Ready. Fill form and tap Pay with Pi.</div>
 </div>
 
 <footer>SDM Pi Market<br>Maiduguri, Borno State, Nigeria<br>Powered by Pi Network π</footer>
 
-<script>async function claimPayout(){
-  try{
-    setStatus("Logging in for payout...");
-    Pi.init({version:"2.0",sandbox:true});
-    const auth=await Pi.authenticate(["username","payments","wallet_address"],function(p){setStatus("Incomplete payment: "+p.identifier);});
-    setStatus("Sending 0.01 Test Pi to "+auth.user.username+"...");
-    const r=await fetch("https://small-paper-03a2.umarbukar812.workers.dev/api/payout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:auth.accessToken,amount:0.01})});
-    const d=await r.json();
-    if(!r.ok) throw new Error(d.error||"Payout failed");
-    setStatus("Payout success. TXID: "+d.txid);
-  }catch(e){ setStatus("Payout error: "+e.message); }
-}</script><script>
+<script>
 const API = "https://small-paper-03a2.umarbukar812.workers.dev";
+const IS_MAINNET = location.hostname.endsWith("github.io");
+const NETWORK = IS_MAINNET ? "mainnet" : "testnet";
+document.getElementById("networkLabel").innerText = IS_MAINNET ? "Mainnet" : "Testnet";
+if (IS_MAINNET) document.getElementById("claimBtn").style.display = "none";
+
 const products=[["Rice",5,"🍚"],["Sugar",1,"🍬"],["Spaghetti",2,"🍝"],["Garri",2,"🥣"],["Tomato",1,"🍅"],["Semovita",3,"🌾"],["Palm Oil",4,"🫙"],["Groundnut Oil",4,"🥜"],["Beans",3,"🫘"],["Flour",3,"🌾"],["Maize",2,"🌽"],["Indomie Noodles",1,"🍜"],["Milk",2,"🥛"],["Salt",0.5,"🧂"],["Tea",1,"🍵"]];
 let currentProduct="Rice", currentPrice=5;
 
@@ -76,7 +71,7 @@ function selectProduct(name,price){
 
 async function loginPi(){
   if(typeof Pi==="undefined") throw new Error("Pi SDK not loaded. Open inside Pi Browser.");
-  Pi.init({version:"2.0", sandbox:true});
+  Pi.init({version:"2.0", sandbox:!IS_MAINNET});
   return Pi.authenticate(
     ["username","payments","wallet_address"],
     function(payment){ setStatus("Incomplete payment found: "+payment.identifier); }
@@ -84,22 +79,20 @@ async function loginPi(){
 }
 
 async function claimPayout(){
+  if(IS_MAINNET){ setStatus("Claim is testnet only."); return; }
   try{
     setStatus("Logging in to Pi for payout...");
     const auth = await loginPi();
     setStatus("Login success: "+auth.user.username+". Sending 0.01 Test Pi to your wallet...");
-
     const r = await fetch(API + "/api/payout", {
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({accessToken:auth.accessToken, amount:0.01})
+      body:JSON.stringify({accessToken:auth.accessToken, amount:0.01, network:NETWORK})
     });
     const data = await r.json();
     if(!r.ok) throw new Error(data.error || "Payout failed");
     setStatus("Payout success. TXID: " + data.txid);
-  }catch(e){
-    setStatus("Payout error: " + e.message);
-  }
+  }catch(e){ setStatus("Payout error: " + e.message); }
 }
 
 async function payWithPi(){
@@ -107,34 +100,29 @@ async function payWithPi(){
   const address=document.getElementById("address").value.trim();
   const phone=document.getElementById("phone").value.trim();
   if(!name||!address||!phone){ setStatus("Please fill name, address and phone."); return; }
-
   try{
     setStatus("Logging in to Pi, please wait / approve...");
     const auth = await loginPi();
     setStatus("Login success: "+auth.user.username+". Opening payment...");
-
     const memo="SDM Market: "+currentProduct+" for "+name+", "+address+", "+phone;
     await Pi.createPayment(
-      {amount:currentPrice, memo:memo, metadata:{product:currentProduct,name:name,address:address,phone:phone}},
+      {amount:currentPrice, memo:memo, metadata:{product:currentProduct,name:name,address:address,phone:phone,network:NETWORK}},
       {
         onReadyForServerApproval:function(id){
           setStatus("Approving...");
-          fetch(API+"/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id})});
+          fetch(API+"/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id,network:NETWORK})});
         },
         onReadyForServerCompletion:function(id,txid){
           setStatus("Completing...");
-          fetch(API+"/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id,txid:txid})})
+          fetch(API+"/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id,txid:txid,network:NETWORK})})
             .then(()=>setStatus("Payment completed. TXID: "+txid));
         },
         onCancel:function(id){ setStatus("Payment cancelled"); },
         onError:function(error){ setStatus("Payment error: "+error.message); }
       }
     );
-  }catch(e){
-    setStatus("Pi error: " + e.message);
-  }
+  }catch(e){ setStatus("Pi error: " + e.message); }
 }
 </script>
 </body>
 </html>
-
