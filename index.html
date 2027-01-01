@@ -60,7 +60,7 @@ button{width:100%;padding:12px;background:#5b2d8e;color:#fff;border:none;border-
 
 <script>
 const API="https://small-paper-03a2.umarbukar812.workers.dev";
-const IS_MAINNET=location.search.includes("network=mainnet");
+const IS_MAINNET=location.hostname.endsWith("pinet.com");
 const NETWORK=IS_MAINNET?"mainnet":"testnet";
 let lang="en",cat="All",cart={};
 const products=[
