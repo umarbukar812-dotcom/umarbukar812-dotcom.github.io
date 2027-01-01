@@ -1,0 +1,6 @@
+<script>
+fetch('index.html').then(r=>r.text()).then(h=>{
+h=h.replace('const IS_MAINNET=location.search.includes("network=mainnet");','const IS_MAINNET=true;');
+document.open();document.write(h);document.close();
+});
+</script>
