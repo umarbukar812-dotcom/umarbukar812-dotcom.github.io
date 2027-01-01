@@ -5,124 +5,135 @@
 <title>SDM Pi Market - Maiduguri</title>
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f6f2fb;color:#222}
-header{background:linear-gradient(135deg,#4b1d7a,#8e44ad);color:#fff;text-align:center;padding:28px 15px}
-.logo{width:85px;height:85px;margin:auto;background:#fff;color:#5b2d8e;border:4px solid #f1c40f;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:bold}
-.badge{display:inline-block;background:#f1c40f;color:#4b1d7a;font-weight:bold;padding:7px 14px;border-radius:20px;margin-top:10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;padding:16px}
-.card{background:#fff;border-radius:14px;padding:18px;text-align:center;box-shadow:0 3px 10px #ddd}
-.emoji{font-size:52px}.price{color:#5b2d8e;font-size:20px;font-weight:bold}
-button{width:100%;padding:13px;background:#5b2d8e;color:#fff;border:none;border-radius:9px;font-size:16px;font-weight:bold}
-.box{background:#fff;margin:16px;padding:20px;border-radius:14px;box-shadow:0 3px 10px #ddd}
-input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
-#status{background:#fff3cd;border:1px solid #f1c40f;padding:12px;border-radius:8px;margin-top:12px;font-weight:bold;word-break:break-word}
-footer{text-align:center;padding:22px;color:#555}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f6f2fb;color:#222;padding-bottom:78px}
+header{background:linear-gradient(135deg,#4b1d7a,#8e44ad);color:#fff;padding:18px 16px;border-radius:0 0 20px 20px}
+.top{display:flex;align-items:center;gap:12px}.logo{width:58px;height:58px;background:#f1c40f;color:#4b1d7a;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;flex:none}
+h1{margin:0;font-size:24px}.sub{margin:3px 0 0;opacity:.92;font-size:14px}
+.lang{margin-left:auto;width:auto;padding:9px 12px;background:#fff;color:#4b1d7a}
+.trust{display:flex;gap:8px;margin-top:14px}.trust div{flex:1;background:#ffffff22;border-radius:10px;padding:9px;text-align:center;font-size:12px;font-weight:bold}
+.tools{padding:14px 16px 4px}input{width:100%;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:10px 0}.cats button{width:auto;white-space:nowrap;padding:9px 14px;background:#fff;color:#4b1d7a;border:1px solid #d9c8ef}.cats button.on{background:#4b1d7a;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 16px}
+.card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 3px 10px #e3d9f2}
+.emoji{height:86px;background:#f3eafd;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:50px}
+.card h3{margin:10px 0 2px;font-size:16px}.size{margin:0;color:#666;font-size:13px}.price{color:#5b2d8e;font-size:19px;font-weight:bold;margin:7px 0}
+button{width:100%;padding:12px;background:#5b2d8e;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:bold}
+.box{background:#fff;margin:14px 16px;padding:18px;border-radius:16px;box-shadow:0 3px 10px #e3d9f2}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #eee}.total{font-size:19px;font-weight:bold;color:#4b1d7a}
+.qty{display:flex;align-items:center;gap:8px}.qty button{width:32px;padding:5px}
+.choice{display:flex;gap:10px}.choice label{flex:1;border:1px solid #ccc;border-radius:10px;padding:11px;font-weight:bold}.choice input{width:auto}
+#status{display:none;background:#eaf7ee;border:1px solid #7bc98d;padding:12px;border-radius:10px;margin-top:12px;font-weight:bold;word-break:break-word}
+.share{background:#1e8449;margin-top:10px}footer{text-align:center;padding:20px;color:#555;font-size:13px}
+.cartbar{position:fixed;left:12px;right:12px;bottom:12px;background:#f1c40f;color:#4b1d7a;padding:15px;border-radius:14px;font-weight:bold;display:none;justify-content:space-between;box-shadow:0 5px 18px #bbb}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">π</div>
-<h1>SDM Pi Market</h1>
-<p>Quality Foodstuffs, Pay with Pi</p>
-<div class="badge">🏆 Pi Hackathon Project</div>
-<p>📍 Maiduguri, Borno State, Nigeria</p>
-<p id="networkLabel"></p>
+<div class="top"><div class="logo">SDM</div><div><h1>SDM Pi Market</h1><p class="sub" id="tagline">Quality foodstuffs, pay with Pi</p><p class="sub">Maiduguri, Borno State</p></div><button class="lang" onclick="toggleLang()" id="langBtn">Hausa</button></div>
+<div class="trust"><div id="t1">Delivery in Maiduguri</div><div id="t2">Pay safely with Pi</div><div id="t3">Same day order</div></div>
 </header>
 
+<div class="tools">
+<input id="search" placeholder="Search rice, beans, oil..." oninput="render()">
+<div class="cats" id="cats"></div>
+</div>
 <div class="grid" id="products"></div>
 
 <div class="box" id="checkout">
-<h2>Checkout</h2>
-<p>Selected: <b id="selected">Rice</b> - <b id="selectedPrice">5</b> Pi</p>
+<h2 id="cartTitle">Your Cart</h2>
+<div id="cartItems">Cart is empty. Add a product above.</div>
+<div class="row total"><span>Total</span><span id="total">0 Pi</span></div>
+<h3 id="detailsTitle">Delivery Details</h3>
+<div class="choice">
+<label><input type="radio" name="method" value="Delivery" checked> Delivery</label>
+<label><input type="radio" name="method" value="Pickup"> Pickup</label>
+</div>
 <input id="name" placeholder="Your full name">
 <input id="address" placeholder="Delivery address in Maiduguri">
 <input id="phone" placeholder="Phone number">
-<button type="button" onclick="payWithPi()">Pay with Pi</button>
-<button type="button" id="claimBtn" style="background:#1e8449;margin-top:12px" onclick="claimPayout()">Claim 0.01 Test Pi</button>
-<div id="status">Status: Ready. Fill form and tap Pay with Pi.</div>
+<button type="button" onclick="payWithPi()" id="payBtn">Pay with Pi</button>
+<button type="button" class="share" onclick="shareShop()">Share Shop with Friends</button>
+<div id="status"></div>
 </div>
-
-<footer>SDM Pi Market<br>Maiduguri, Borno State, Nigeria<br>Powered by Pi Network π</footer>
+<footer>SDM Pi Market, Maiduguri, Borno State, Nigeria<br>Real foodstuffs for Pi pioneers</footer>
+<div class="cartbar" id="cartbar" onclick="document.getElementById('checkout').scrollIntoView({behavior:'smooth'})"><span id="cartCount"></span><span id="cartTotal"></span></div>
 
 <script>
-const API = "https://small-paper-03a2.umarbukar812.workers.dev";
-const IS_MAINNET = location.hostname.endsWith("github.io");
-const NETWORK = IS_MAINNET ? "mainnet" : "testnet";
-document.getElementById("networkLabel").innerText = IS_MAINNET ? "Mainnet" : "Testnet";
-if (IS_MAINNET) document.getElementById("claimBtn").style.display = "none";
-
-const products=[["Rice",5,"🍚"],["Sugar",1,"🍬"],["Spaghetti",2,"🍝"],["Garri",2,"🥣"],["Tomato",1,"🍅"],["Semovita",3,"🌾"],["Palm Oil",4,"🫙"],["Groundnut Oil",4,"🥜"],["Beans",3,"🫘"],["Flour",3,"🌾"],["Maize",2,"🌽"],["Indomie Noodles",1,"🍜"],["Milk",2,"🥛"],["Salt",0.5,"🧂"],["Tea",1,"🍵"]];
-let currentProduct="Rice", currentPrice=5;
-
-const grid=document.getElementById("products");
-products.forEach(p=>{
-  grid.innerHTML += `<div class="card"><div class="emoji">${p[2]}</div><h3>${p[0]}</h3><p class="price">${p[1]} Pi</p><button type="button" onclick="selectProduct('${p[0]}',${p[1]})">Buy Now</button></div>`;
-});
-
-function setStatus(msg){ document.getElementById("status").innerText = "Status: " + msg; }
-
-function selectProduct(name,price){
-  currentProduct=name; currentPrice=price;
-  document.getElementById("selected").innerText=name;
-  document.getElementById("selectedPrice").innerText=price;
-  setStatus(name+" selected. Fill form and tap Pay with Pi.");
-  document.getElementById("checkout").scrollIntoView({behavior:"smooth"});
+const API="https://small-paper-03a2.umarbukar812.workers.dev";
+const IS_MAINNET=location.hostname.endsWith("github.io");
+const NETWORK=IS_MAINNET?"mainnet":"testnet";
+let lang="en",cat="All",cart={};
+const products=[
+["Rice","5kg bag",5,"🍚","Grains"],["Beans","5kg bag",3,"🫘","Grains"],["Maize","5kg bag",2,"🌽","Grains"],["Garri","5kg bag",2,"🥣","Grains"],
+["Sugar","2kg pack",1,"🍬","Sugar & Salt"],["Salt","1kg pack",0.5,"🧂","Sugar & Salt"],
+["Palm Oil","3 litres",4,"🫙","Oil"],["Groundnut Oil","3 litres",4,"🥜","Oil"],
+["Spaghetti","1 pack",2,"🍝","Food"],["Semovita","5kg bag",3,"🌾","Food"],["Flour","5kg bag",3,"🌾","Food"],["Indomie Noodles","1 carton",1,"🍜","Food"],["Tomato","1 basket",1,"🍅","Food"],
+["Milk","1 tin",2,"🥛","Drinks"],["Tea","1 pack",1,"🍵","Drinks"]];
+const cats=["All","Grains","Oil","Sugar & Salt","Food","Drinks"];
+function money(n){return (Math.round(n*100)/100)+" Pi"}
+function renderCats(){document.getElementById("cats").innerHTML=cats.map(c=>`<button class="${c==cat?'on':''}" onclick="cat='${c}';render()">${c}</button>`).join("")}
+function render(){
+ renderCats();
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=products.filter(p=>(cat=="All"||p[4]==cat)&&p[0].toLowerCase().includes(q));
+ document.getElementById("products").innerHTML=list.length?list.map(p=>`<div class="card"><div class="emoji">${p[3]}</div><h3>${p[0]}</h3><p class="size">${p[1]}</p><p class="price">${money(p[2])}</p><button onclick="add('${p[0]}')">${lang=="en"?"Add to Cart":"Saka a Kwando"}</button></div>`).join(""):"<p>No product found.</p>";
+ renderCart();
 }
-
+function add(name){cart[name]=(cart[name]||0)+1;renderCart()}
+function changeQty(name,d){cart[name]+=d;if(cart[name]<1)delete cart[name];renderCart()}
+function cartList(){return Object.keys(cart).map(name=>{const p=products.find(x=>x[0]==name);return{name,size:p[1],price:p[2],qty:cart[name]}})}
+function total(){return cartList().reduce((s,i)=>s+i.price*i.qty,0)}
+function renderCart(){
+ const items=cartList();
+ document.getElementById("cartItems").innerHTML=items.length?items.map(i=>`<div class="row"><span><b>${i.name}</b><br>${i.size} - ${money(i.price)}</span><span class="qty"><button onclick="changeQty('${i.name}',-1)">-</button>${i.qty}<button onclick="changeQty('${i.name}',1)">+</button></span></div>`).join(""):"Cart is empty. Add a product above.";
+ document.getElementById("total").innerText=money(total());
+ const bar=document.getElementById("cartbar");
+ bar.style.display=items.length?"flex":"none";
+ document.getElementById("cartCount").innerText=items.reduce((s,i)=>s+i.qty,0)+" item(s) in cart";
+ document.getElementById("cartTotal").innerText=money(total())+" - Checkout";
+}
+function toggleLang(){
+ lang=lang=="en"?"ha":"en";
+ document.getElementById("langBtn").innerText=lang=="en"?"Hausa":"English";
+ document.getElementById("tagline").innerText=lang=="en"?"Quality foodstuffs, pay with Pi":"Abinci mai kyau, biya da Pi";
+ document.getElementById("cartTitle").innerText=lang=="en"?"Your Cart":"Kwandanka";
+ document.getElementById("detailsTitle").innerText=lang=="en"?"Delivery Details":"Bayanan Isarwa";
+ document.getElementById("payBtn").innerText=lang=="en"?"Pay with Pi":"Biya da Pi";
+ render();
+}
+async function shareShop(){
+ const data={title:"SDM Pi Market",text:"Buy foodstuffs in Maiduguri and pay with Pi",url:location.href};
+ if(navigator.share)await navigator.share(data);
+ else{await navigator.clipboard.writeText(location.href);setStatus("Shop link copied. Send it to your friends.");}
+}
+function setStatus(msg){const s=document.getElementById("status");s.style.display="block";s.innerText=msg}
 async function loginPi(){
-  if(typeof Pi==="undefined") throw new Error("Pi SDK not loaded. Open inside Pi Browser.");
-  Pi.init({version:"2.0", sandbox:!IS_MAINNET});
-  return Pi.authenticate(
-    ["username","payments","wallet_address"],
-    function(payment){ setStatus("Incomplete payment found: "+payment.identifier); }
-  );
+ if(typeof Pi==="undefined")throw new Error("Open inside Pi Browser.");
+ Pi.init({version:"2.0",sandbox:!IS_MAINNET});
+ return Pi.authenticate(["username","payments","wallet_address"],function(payment){setStatus("Incomplete payment found: "+payment.identifier)});
 }
-
-async function claimPayout(){
-  if(IS_MAINNET){ setStatus("Claim is testnet only."); return; }
-  try{
-    setStatus("Logging in to Pi for payout...");
-    const auth = await loginPi();
-    setStatus("Login success: "+auth.user.username+". Sending 0.01 Test Pi to your wallet...");
-    const r = await fetch(API + "/api/payout", {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({accessToken:auth.accessToken, amount:0.01, network:NETWORK})
-    });
-    const data = await r.json();
-    if(!r.ok) throw new Error(data.error || "Payout failed");
-    setStatus("Payout success. TXID: " + data.txid);
-  }catch(e){ setStatus("Payout error: " + e.message); }
-}
-
 async function payWithPi(){
-  const name=document.getElementById("name").value.trim();
-  const address=document.getElementById("address").value.trim();
-  const phone=document.getElementById("phone").value.trim();
-  if(!name||!address||!phone){ setStatus("Please fill name, address and phone."); return; }
-  try{
-    setStatus("Logging in to Pi, please wait / approve...");
-    const auth = await loginPi();
-    setStatus("Login success: "+auth.user.username+". Opening payment...");
-    const memo="SDM Market: "+currentProduct+" for "+name+", "+address+", "+phone;
-    await Pi.createPayment(
-      {amount:currentPrice, memo:memo, metadata:{product:currentProduct,name:name,address:address,phone:phone,network:NETWORK}},
-      {
-        onReadyForServerApproval:function(id){
-          setStatus("Approving...");
-          fetch(API+"/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id,network:NETWORK})});
-        },
-        onReadyForServerCompletion:function(id,txid){
-          setStatus("Completing...");
-          fetch(API+"/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id,txid:txid,network:NETWORK})})
-            .then(()=>setStatus("Payment completed. TXID: "+txid));
-        },
-        onCancel:function(id){ setStatus("Payment cancelled"); },
-        onError:function(error){ setStatus("Payment error: "+error.message); }
-      }
-    );
-  }catch(e){ setStatus("Pi error: " + e.message); }
+ const name=document.getElementById("name").value.trim(),address=document.getElementById("address").value.trim(),phone=document.getElementById("phone").value.trim();
+ const items=cartList(),amount=total(),method=document.querySelector('input[name="method"]:checked').value;
+ if(!items.length){setStatus("Add a product to cart first.");return}
+ if(!name||!address||!phone){setStatus("Fill name, address and phone.");return}
+ const orderId="SDM-"+Date.now().toString().slice(-6);
+ const itemText=items.map(i=>i.qty+" x "+i.name+" "+i.size).join(", ");
+ try{
+  setStatus("Logging in to Pi...");
+  const auth=await loginPi();
+  setStatus("Welcome "+auth.user.username+". Opening payment...");
+  await Pi.createPayment(
+   {amount:amount,memo:"SDM "+orderId+": "+itemText+" for "+name,metadata:{orderId:orderId,items:itemText,name:name,address:address,phone:phone,method:method,network:NETWORK}},
+   {
+    onReadyForServerApproval:function(id){setStatus("Approving payment...");fetch(API+"/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id,network:NETWORK})})},
+    onReadyForServerCompletion:function(id,txid){fetch(API+"/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id,txid:txid,network:NETWORK})}).then(()=>{setStatus("Payment succeeded. Order "+orderId+": "+itemText+". We will call "+phone+" for "+method.toLowerCase()+".");cart={};renderCart()})},
+    onCancel:function(id){setStatus("Payment cancelled. Your cart is saved.")},
+    onError:function(error){setStatus("Payment error: "+error.message)}
+   });
+ }catch(e){setStatus("Pi error: "+e.message)}
 }
+render();
 </script>
 </body>
 </html>
